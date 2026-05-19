@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FinTrack — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/dashboard.css"/>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand">💰 FinTrack</div>
+      <nav class="nav">
+        <a class="nav-item active" data-tab="overview" onclick="switchTab('overview', this)">
+          <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z"/></svg>
+          Overview
+        </a>
+        <a class="nav-item" data-tab="transactions" onclick="switchTab('transactions', this)">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4v-6h16zm0-10H4V6h16z"/></svg>
+          Transactions
+        </a>
+        <a class="nav-item" data-tab="charts" onclick="switchTab('charts', this)">
+          <svg viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z"/></svg>
+          Charts
+        </a>
+        <a class="nav-item" data-tab="import" onclick="switchTab('import', this)">
+          <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+          Import / Export
+        </a>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div>
+          <div class="user-name" id="user-name">Loading...</div>
+          <div class="user-email" id="user-email"></div>
+        </div>
+      </div>
+      <a class="logout-btn" href="/logout">Sign out</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Mobile header -->
+    <div class="mobile-header">
+      <div class="brand">💰 FinTrack</div>
+      <div class="mobile-tabs">
+        <button onclick="switchTab('overview',  this)" data-tab="overview"      class="active">Overview</button>
+        <button onclick="switchTab('transactions', this)" data-tab="transactions">Transactions</button>
+        <button onclick="switchTab('charts', this)"      data-tab="charts">Charts</button>
+        <button onclick="switchTab('import', this)"      data-tab="import">Import</button>
+      </div>
+    </div>
+
+    <!-- ── TAB: Overview ── -->
+    <section class="tab active" id="tab-overview">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+        <div class="page-date" id="today-date"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card income-card">
+          <div class="summary-label">Total Income</div>
+          <div class="summary-amount" id="s-income">₹0.00</div>
+          <div class="summary-icon">📈</div>
+        </div>
+        <div class="summary-card expense-card">
+          <div class="summary-label">Total Expenses</div>
+          <div class="summary-amount" id="s-expense">₹0.00</div>
+          <div class="summary-icon">📉</div>
+        </div>
+        <div class="summary-card balance-card">
+          <div class="summary-label">Net Balance</div>
+          <div class="summary-amount" id="s-balance">₹0.00</div>
+          <div class="summary-icon">💎</div>
+        </div>
+        <div class="summary-card count-card">
+          <div class="summary-label">Transactions</div>
+          <div class="summary-amount" id="s-count">0</div>
+          <div class="summary-icon">📋</div>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Monthly Overview</span>
+          </div>
+          <canvas id="chart-monthly-overview" height="200"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Recent Transactions</span>
+            <a class="panel-link" onclick="switchTab('transactions', null)">View all →</a>
+          </div>
+          <ul class="recent-list" id="recent-list">
+            <li class="empty-state">No transactions yet</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: Transactions ── -->
+    <section class="tab" id="tab-transactions">
+      <div class="page-header">
+        <h1 class="page-title">Transactions</h1>
+        <button class="btn-primary" onclick="openModal()">+ Add Transaction</button>
+      </div>
+
+      <div class="filter-bar">
+        <select id="f-type" onchange="loadTransactions()">
+          <option value="all">All Types</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+        <select id="f-cat" onchange="loadTransactions()">
+          <option value="all">All Categories</option>
+          <option value="Salary">Salary</option>
+          <option value="Freelance">Freelance</option>
+          <option value="Investment">Investment</option>
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Bills">Bills</option>
+          <option value="Health">Health</option>
+          <option value="Education">Education</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="f-month" onchange="loadTransactions()">
+          <option value="all">All Months</option>
+        </select>
+        <button class="btn-outline" onclick="resetFilters()">Clear</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="txn-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Type</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="txn-tbody">
+            <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── TAB: Charts ── -->
+    <section class="tab" id="tab-charts">
+      <div class="page-header">
+        <h1 class="page-title">Analytics</h1>
+      </div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Monthly Income vs Expenses</span>
+          </div>
+          <canvas id="chart-monthly" height="250"></canvas>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Expenses by Category</span>
+          </div>
+          <canvas id="chart-expense-cat" height="250"></canvas>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Income by Category</span>
+          </div>
+          <canvas id="chart-income-cat" height="250"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── TAB: Import/Export ── -->
+    <section class="tab" id="tab-import">
+      <div class="page-header">
+        <h1 class="page-title">Import / Export</h1>
+      </div>
+
+      <div class="import-grid">
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:12px">📤 Export Data</div>
+          <p class="panel-desc">Download all your transactions as a CSV file.</p>
+          <div class="csv-template">
+            <div class="template-label">CSV Format</div>
+            <code>Date, Description, Category, Type, Amount</code>
+          </div>
+          <a class="btn-primary" href="/api/export/csv" download>Download CSV</a>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" style="margin-bottom:12px">📥 Import Data</div>
+          <p class="panel-desc">Upload a CSV file to bulk-import transactions.</p>
+          <div class="csv-template">
+            <div class="template-label">Expected columns</div>
+            <code>Date, Description, Category, Type, Amount</code>
+          </div>
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('csv-file').click()">
+            <div class="upload-icon">📂</div>
+            <div>Click to select CSV file</div>
+            <div class="upload-hint">or drag and drop</div>
+          </div>
+          <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="importCSV(this)"/>
+          <div class="import-result" id="import-result"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Add Transaction Modal ── -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">New Transaction</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Description</label>
+          <input type="text" id="m-desc" placeholder="e.g. Monthly salary, Grocery run..."/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Amount (₹)</label>
+          <input type="number" id="m-amount" placeholder="0.00" min="0" step="0.01"/>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="m-date"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="m-category">
+            <optgroup label="Income">
+              <option value="Salary">💼 Salary</option>
+              <option value="Freelance">💻 Freelance</option>
+              <option value="Investment">📈 Investment</option>
+            </optgroup>
+            <optgroup label="Expense">
+              <option value="Food">🍔 Food</option>
+              <option value="Transport">🚌 Transport</option>
+              <option value="Shopping">🛍️ Shopping</option>
+              <option value="Bills">💡 Bills</option>
+              <option value="Health">🏥 Health</option>
+              <option value="Education">📚 Education</option>
+              <option value="Entertainment">🎬 Entertainment</option>
+              <option value="Other">📦 Other</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <div class="type-toggle">
+            <button id="btn-income"  class="type-btn active-income"  onclick="setType('income')">+ Income</button>
+            <button id="btn-expense" class="type-btn"                onclick="setType('expense')">− Expense</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-msg" id="modal-msg"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="save-btn" onclick="saveTransaction()">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
